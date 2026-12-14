@@ -1,0 +1,863 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAPPU PLAYING PICTURES - ORIGINAL</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --panel-dark: #101827;
+      --panel-border: rgba(148, 163, 184, 0.24);
+      --pink-sheet-light: #f8dce4;
+      --pink-sheet-mid: #f0cfd8;
+      --pink-sheet-border: #25191f;
+      --ink-dark: #161114;
+      --win-green-bright: #22c55e;
+      --loss-red: #dc2626;
+      --gold: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: linear-gradient(135deg, #111c30 0%, #0d1424 100%);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #fef08a;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .account-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #a7f3d0;
+      white-space: nowrap;
+    }
+
+    .account-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #ffffff;
+      background: #1e293b;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-menu {
+      background: var(--gold);
+      color: #090d16;
+    }
+
+    .btn-admin {
+      background: #1d4ed8;
+      color: #eff6ff;
+    }
+
+    .btn-share {
+      background: #7c3aed;
+      color: #f5f3ff;
+    }
+
+    .btn-deposit {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    .btn-withdraw {
+      background: #be123c;
+      color: #ffffff;
+    }
+
+    /* Score / Active Bet / Timer strip */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .stat-card {
+      background: var(--panel-dark);
+      border: 1px solid var(--panel-border);
+      border-radius: 9px;
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 13px;
+      font-weight: 900;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+
+    .wallet-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Main Menu Gallery */
+    .menu-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-content: center;
+      padding: 6px 2px;
+    }
+
+    @media (max-width: 680px) {
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .menu-card {
+      background: linear-gradient(155deg, #172338 0%, #0e1626 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #f8fafc;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .menu-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .menu-badge {
+      display: inline-block;
+      width: fit-content;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+    }
+
+    .menu-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .menu-desc {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    /* 6x2 Pink Paper Sheet */
+    .pink-sheet {
+      background: linear-gradient(180deg, var(--pink-sheet-light) 0%, var(--pink-sheet-mid) 100%);
+      border: 2px solid var(--pink-sheet-border);
+      border-radius: 10px;
+      padding: 5px 6px 6px;
+      color: var(--ink-dark);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .sheet-row-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .sheet-row-6 + .sheet-row-6 {
+      margin-top: 4px;
+    }
+
+    @keyframes gentleInkSway {
+      0%,
+      100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-1px) rotate(0.8deg);
+      }
+    }
+
+    @keyframes crispPopIn {
+      0% {
+        transform: scale(0.93);
+      }
+      65% {
+        transform: scale(1.04);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .cartoon-tile {
+      position: relative;
+      background-color: rgba(255, 255, 255, 0.28);
+      border: 1.8px solid var(--pink-sheet-border);
+      border-radius: 8px;
+      height: 62px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    @media (max-width: 480px) {
+      .cartoon-tile {
+        height: 52px;
+      }
+    }
+
+    .cartoon-tile:active {
+      transform: scale(0.96);
+    }
+
+    .symbol-svg-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: gentleInkSway 3.4s ease-in-out infinite;
+    }
+
+    .symbol-svg-wrap svg {
+      width: 92%;
+      height: 92%;
+      max-width: 46px;
+      max-height: 46px;
+      display: block;
+      stroke: var(--ink-dark);
+      stroke-width: 2.35;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .selected-green {
+      background-color: var(--win-green-bright) !important;
+      border-color: #14532d !important;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.45);
+      animation: crispPopIn 0.2s ease-out;
+    }
+
+    .selected-green .symbol-svg-wrap svg {
+      stroke: #052e16;
+    }
+
+    .winner-flash {
+      background-color: #fde047 !important;
+      border-color: #b45309 !important;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+      animation: crispPopIn 0.25s ease-out;
+    }
+
+    .winner-flash .symbol-svg-wrap svg {
+      stroke: #451a03;
+    }
+
+    .bet-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: #064e3b;
+      color: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 6px;
+      padding: 0 4px;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1.25;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Large 3x2 Chip Buttons */
+    .chip-grid-3x2 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .chip-btn {
+      height: 35px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      background: #1e293b;
+      color: #fef08a;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.97);
+    }
+
+    .chip-btn.chip-clear {
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fca5a5;
+    }
+
+    .chip-btn.chip-selected {
+      background: var(--win-green-bright) !important;
+      border-color: #bbf7d0 !important;
+      color: #052e16 !important;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.45);
+    }
+
+    /* Parchii & Result Strip */
+    .parchii-result-strip {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px;
+      align-items: center;
+      background: var(--panel-dark);
+      border: 1px solid var(--panel-border);
+      border-radius: 9px;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .parchii-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fef3c7;
+      color: #1e1b18;
+      border: 1.5px solid #d97706;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .result-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .outcome-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      background: rgba(148, 163, 184, 0.2);
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .outcome-win {
+      background: rgba(34, 197, 94, 0.25);
+      color: #86efac;
+    }
+
+    .outcome-loss {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    /* Single-Line Radio-Dot Horizontal History */
+    .history-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-dark);
+      border: 1px solid var(--panel-border);
+      border-radius: 9px;
+      padding: 4px 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .history-line::-webkit-scrollbar {
+      display: none;
+    }
+
+    .history-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .radio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-green {
+      background: var(--win-green-bright);
+    }
+
+    .dot-red {
+      background: var(--loss-red);
+    }
+
+    /* 4-Column Record Table */
+    .record-box {
+      flex: 1;
+      min-height: 0;
+      background: var(--panel-dark);
+      border: 1px solid var(--panel-border);
+      border-radius: 9px;
+      overflow: auto;
+    }
+
+    table.record-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+    }
+
+    table.record-table th {
+      position: sticky;
+      top: 0;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-weight: 800;
+      padding: 4px 6px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    table.record-table td {
+      padding: 3px 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      color: #f1f5f9;
+      font-weight: 700;
+    }
+
+    /* 1-12 Lucky Wheel Styling */
+    .wheel-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: radial-gradient(circle at top, #17253e 0%, #0d1526 75%);
+      border: 1.5px solid rgba(250, 204, 21, 0.28);
+      border-radius: 11px;
+      padding: 6px 8px;
+      flex-shrink: 0;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      margin: 0 auto;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(145deg, #fde047, #ca8a04 52%, #fef08a 100%);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 15px solid #fde047;
+      z-index: 4;
+    }
+
+    #luckyWheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      background: #0f172a;
+    }
+
+    .wheel-spin-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .wheel-spin-btn {
+      border: 1.5px solid #fef08a;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 11px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #090d16;
+      cursor: pointer;
+    }
+
+    .wheel-spin-btn:active {
+      transform: scale(0.96);
+    }
+
+    .wheel-nums-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .wheel-num-btn {
+      position: relative;
+      height: 29px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .wheel-num-btn:active {
+      transform: scale(0.96);
+    }
+
+    .wheel-num-btn.selected-green {
+      background-color: var(--win-green-bright) !important;
+      border-color: #14532d !important;
+      color: #052e16 !important;
+    }
+
+    .wheel-num-btn.winner-flash {
+      background-color: #fde047 !important;
+      border-color: #b45309 !important;
+      color: #451a03 !important;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      background: #111827;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      border-radius: 14px;
+      padding: 14px;
+      color: #f8fafc;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .close-x {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qr-box {
+      width: 112px;
+      height: 112px;
+      margin: 8px auto;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+
+    .qr-cell {
+      border-radius: 2px;
+    }
+
+    .input-dark {
+      width: 100%;
+      background: #090d16;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 6px 8px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .scanner-preview {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      margin: 6px auto 0;
+      display: none;
+    }
+
+    .scanner-preview.visible {
+      display: block;
+    }
+
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .admin-tab-btn {
+      padding: 5px 6px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      cursor: pointer;
+    }
+
+    .admin-tab-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #7dd3fc;
+    }
+
+    .box-box {
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div>
+        <div class="brand-title">PAPPU PLAYING PICTURES - ORIGINAL</div>
+        <div class="row-flex" style="margin-top:2px;">
+          <span class="account-pill">
+            <span class="account-dot"></span>
+            <span id="accountBadgeText">ID: P#101 • ₹300</span>
+          </span>
+          <span class="brand-sub">10x Payout • ₹50 Refer</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="openReferralBtn" class="btn btn-share" onclick="openReferralModal()">Refer ₹50</button>
+        <button type="button" id="backToMenuBtn" class="btn btn-menu" onclick="showScreen('menuScreen')">Menu</button>
+        <button type="button" id="openAdminBtn" class="btn btn-admin" onclick="openAdminModal()">Admin</button>
+      </div>
+    </header>
+
+    <!-- Score / Active Bet / Countdown -->
+    <section class="stats-row" aria-label="Score and Countdown">
+      <div class="stat-card">
+        <div class="stat-label">Score</div>
+        <div id="scoreDisplay" class="stat-value">300</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Bet</div>
+        <div id="activeBetDisplay" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Countdown</div>
+        <div id="timerDisplay" class="stat-value">00:30</div>
+      </div>
+    </section>
+
+    <!-- Deposit / Withdraw Bar -->
+    <section class="wallet-bar" aria-label="Deposit and Withdraw">
+      <button type="button" id="depositBtn" class="btn btn-deposit" onclick="openWalletModal('deposit')">+ Deposit (Min ₹300)</button>
+      <button type="button" id="withdrawBtn" class="btn btn-withdraw" onclick="openWalletModal('withdraw')">- Withdraw (Min ₹300)</button>
+    </section>
+
+    <!-- Screen 1: Main Menu Gallery -->
+    <main id="menuScreen" class="screen active">
+      <div class="menu-grid">
+        <button type="button" id="openCartoonBoardBtn" class="menu-card" onclick="showScreen('cartoonScreen')">
+          <span class="menu-badge">6×2 PINK SHEET</span>
+          <div class="menu-title">12 Cartoon Board</div>
+          <div class="menu-desc">
+            12 classic symbols (Chhata, Futbol, Suraj, Diya, Gaay, Balti, Patang, Lattu, Gulab, Titli, Kabutar, Khargosh). Tap to bet, green highlight, Parchii slip &amp; 10x win.
+          </div>
+        </button>
+
+        <button type="button" id="openLuckyWheelBtn" class="menu-card" onclick="showScreen('wheelScreen')">
+          <span class="menu-badge">1-12 ARCADE WHEEL</span>
+          <div class="menu-title">1-12 Lucky Wheel</div>
+          <div class="menu-de
